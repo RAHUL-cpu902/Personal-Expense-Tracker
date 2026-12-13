@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Personal Expense Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #222;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .income {
+            color: #198754;
+        }
+
+        .expense {
+            color: #dc3545;
+        }
+
+        .balance {
+            color: #0d6efd;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #0d6efd;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0b5ed7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+        }
+
+        @media (max-width: 700px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            form {
+                grid-template-columns: 1fr;
+            }
+        }
+.dashboard-section {
+    margin-top: 30px;
+}
+
+.budget-card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.budget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.within-budget {
+    color: green;
+    font-weight: bold;
+}
+
+.over-budget {
+    color: red;
+    font-weight: bold;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 15px;
+    background: #e5e5e5;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #4caf50;
+    border-radius: 10px;
+}
+
+.insight-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.insight-icon {
+    font-size: 22px;
+}
+        .budget-status {
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.budget-status.within_budget {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.budget-status.near_limit {
+    background-color: #fff3e0;
+    color: #ef6c00;
+}
+
+.budget-status.over_budget {
+    background-color: #ffebee;
+    color: #c62828;
+}
+        /* Financial Chatbot Styling */
+
+#chatMessages {
+    background: #f5f7fb;
+    border-radius: 12px;
+    padding: 15px;
+    min-height: 180px;
+    max-height: 350px;
+    overflow-y: auto;
+    margin-bottom: 15px;
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+#chatQuestion {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.chat-input-container button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+        .user-message {
+    background: #dbeafe;
+    padding: 12px;
+    border-radius: 12px;
+    margin: 10px 0;
+    margin-left: 40px;
+}
+
+.assistant-message {
+    background: #e8f5e9;
+    padding: 12px;
+    border-radius: 12px;
+    margin: 10px 0;
+    margin-right: 40px;
+}
+
+.user-message p,
+.assistant-message p {
+    margin-bottom: 0;
+}
+
+    </style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<body>
+
+<div class="container">
+
+    <h1>💰 Personal Expense Tracker</h1>
+
+    <!-- Summary Cards -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Income</h3>
+            <p class="income" id="totalIncome">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <p class="expense" id="totalExpenses">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>Balance</h3>
+            <p class="balance" id="balance">₹0</p>
+        </div>
+
+    </div>
+
+
+    <!-- Add Transaction -->
+    <div class="section">
+
+        <h2>Add Transaction</h2>
+
+        <form id="transactionForm">
+
+            <select id="type" required>
+                <option value="">Select Type</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+
+            <input
+                type="text"
+                id="category"
+                placeholder="Category"
+                required
+            >
+
+            <input
+                type="number"
+                id="amount"
+                placeholder="Amount"
+                min="1"
+                required
+            >
+
+            <input
+                type="text"
+                id="description"
+                placeholder="Description"
+            >
+
+            <input
+                type="text"
+                id="payment_method"
+                placeholder="Payment Method"
+            >
+
+            <input
+                type="date"
+                id="transaction_date"
+                required
+            >
+
+            <button type="submit">
+                Add Transaction
+            </button>
+
+        </form>
+
+    </div>
+
+<!-- Expense Chart -->
+<div class="section">
+
+    <h2>Expenses by Category</h2>
+
+    <div style="max-width: 500px; margin: auto;">
+        <canvas id="expenseChart"></canvas>
+    </div>
+
+</div>
+
+    <!-- Monthly Expense Chart -->
+<div class="section">
+
+    <h2>Monthly Spending</h2>
+
+    <div style="max-width: 800px; margin: auto;">
+        <canvas id="monthlyExpenseChart"></canvas>
+    </div>
+
+<section class="dashboard-section">
+    <h2>💰 Monthly Budget vs Actual Spending</h2>
+
+    <div class="report-filters">
+        <label for="budgetMonth">Month:</label>
+        <select id="budgetMonth">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+
+        <label for="budgetYear">Year:</label>
+        <input type="number" id="budgetYear" value="2026">
+
+        <button onclick="loadBudgetStatus()">View Budget</button>
+    </div>
+
+    <div id="budgetContainer">
+        <p>Loading budgets...</p>
+    </div>
+</section>
+
+<section class="dashboard-section">
+    <h2>AI Expense Insights 🤖</h2>
+
+    <div id="insightsContainer">
+        <p>Loading insights...</p>
+    </div>
+</section>
+
+    <section class="dashboard-section">
+    <h2>Spending Alerts</h2>
+    <div id="spendingAlerts">
+        Loading spending alerts...
+    </div>
+    </section>
+
+    <section class="dashboard-section">
+    <h2>💡 Savings Recommendations</h2>
+    <div id="savingsRecommendations">
+        Loading recommendations...
+    </div>
+    </section>
+
+    <section class="dashboard-section">
+    <h2>📊 Financial Health Score</h2>
+
+    <div class="report-filters">
+        <label for="healthMonth">Month:</label>
+        <select id="healthMonth">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10" selected>October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+        </select>
+
+        <label for="healthYear">Year:</label>
+        <input type="number" id="healthYear" value="2026">
+
+        <button onclick="loadFinancialHealth()">Analyze</button>
+    </div>
+
+    <div id="financialHealth">
+        Loading financial health...
+    </div>
+    </section>
+
+    <section class="dashboard-section">
+    <h2>🤖 AI Financial Assistant</h2>
+
+    <div id="chatMessages">
+        <p>Hi! Ask me anything about your recorded finances.</p>
+    </div>
+
+    <div class="chat-input-container">
+        <input
+            type="text"
+            id="chatQuestion"
+            placeholder="Ask about income, expenses, savings..."
+        >
+
+        <button onclick="sendFinancialChat()">
+            Send
+        </button>
+    </div>
+</section>
+
+    <section class="dashboard-section">
+    <h2>📈 Monthly Spending Trends</h2>
+    <div id="spendingTrends">
+        Loading monthly trends...
+    </div>
+    </section>
+
+</div>
+
+
+    <!-- Monthly Analytics -->
+<div class="section">
+
+    <h2>Monthly Analytics</h2>
+
+    <div id="monthlyReport">
+        <p>Loading monthly analytics...</p>
+    </div>
+
+    <!-- Monthly Expense Comparison -->
+    <div style="margin-top: 30px;">
+
+        <h3>Monthly Expense Comparison</h3>
+
+        <div style="max-width: 800px; margin: auto;">
+            <canvas id="monthlyComparisonChart"></canvas>
+        </div>
+
+        <label for="comparisonYear">Select Year:</label>
+
+        <select id="comparisonYear">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+        </select>
+
+        <button onclick="loadMonthlyComparison()">
+            Compare Expenses
+        </button>
+
+    </div>
+
+</div>
+
+    <!-- Transactions -->
+    <div class="section">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+
+    <h2>Recent Transactions</h2>
+
+    <button onclick="exportTransactions()">
+        Download CSV
+    </button>
+
+</div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionTable">
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "http://127.0.0.1:8001";
+
+
+// Load summary
+async function loadSummary() {
+
+    const response = await fetch(`${API_URL}/summary`);
+
+    const data = await response.json();
+
+    document.getElementById("totalIncome").textContent =
+        `₹${data.total_income}`;
+
+    document.getElementById("totalExpenses").textContent =
+        `₹${data.total_expenses}`;
+
+    document.getElementById("balance").textContent =
+        `₹${data.balance}`;
+}
+
+async function loadMonthlyReport() {
+
+    const month = document.getElementById("reportMonth").value;
+    const year = document.getElementById("reportYear").value;
+
+    try {
+        const response = await fetch(
+            `${API_URL}/monthly-report?year=${year}&month=${month}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load monthly report");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("monthlyReport").innerHTML = `
+            <p><strong>Monthly Income:</strong> ₹${data.total_income}</p>
+            <p><strong>Monthly Expenses:</strong> ₹${data.total_expenses}</p>
+            <p><strong>Monthly Savings:</strong> ₹${data.savings}</p>
+            <p><strong>Highest Spending Category:</strong>
+                ${data.highest_spending_category || "No expenses yet"}
+            </p>
+        `;
+
+    } catch (error) {
+        document.getElementById("monthlyReport").innerHTML =
+            "<p>Unable to load monthly report.</p>";
+    }
+}
+let monthlyComparisonChart = null;
+
+async function loadMonthlyComparison() {
+
+    const year = document.getElementById("comparisonYear").value;
+
+    try {
+        const response = await fetch(
+            `${API_URL}/monthly-comparison?year=${year}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load comparison");
+        }
+
+        const data = await response.json();
+
+        const ctx = document.getElementById(
+            "monthlyComparisonChart"
+        ).getContext("2d");
+
+        if (monthlyComparisonChart) {
+            monthlyComparisonChart.destroy();
+        }
+
+        monthlyComparisonChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: [
+                    "Jan", "Feb", "Mar", "Apr",
+                    "May", "Jun", "Jul", "Aug",
+                    "Sep", "Oct", "Nov", "Dec"
+                ],
+                datasets: [{
+                    label: "Monthly Expenses (₹)",
+                    data: data.monthly_expenses
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to load monthly comparison.");
+    }
+}
+
+// Load transactions
+async function loadTransactions() {
+
+    const response = await fetch(`${API_URL}/expenses`);
+
+    const transactions = await response.json();
+
+    const table =
+        document.getElementById("transactionTable");
+
+    table.innerHTML = "";
+
+    transactions.forEach(transaction => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${transaction.type}</td>
+            <td>${transaction.category}</td>
+            <td>₹${transaction.amount}</td>
+            <td>${transaction.description || "-"}</td>
+            <td>${transaction.transaction_date}</td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+
+
+// Add transaction
+document
+    .getElementById("transactionForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const transaction = {
+
+            type: document.getElementById("type").value,
+
+            category:
+                document.getElementById("category").value,
+
+            amount:
+                parseFloat(
+                    document.getElementById("amount").value
+                ),
+
+            description:
+                document.getElementById("description").value,
+
+            payment_method:
+                document.getElementById("payment_method").value,
+
+            transaction_date:
+                document.getElementById("transaction_date").value
+        };
+
+
+        const response = await fetch(
+            `${API_URL}/expenses`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(transaction)
+            }
+        );
+
+
+        if (response.ok) {
+
+            alert("Transaction added successfully!");
+
+            document
+                .getElementById("transactionForm")
+                .reset();
+
+            loadSummary();
+
+            loadTransactions();
+
+            loadExpenseChart();
+
+            loadMonthlyExpenseChart();
+
+            loadbudgets();
+
+            loadInsights();
+
+        } else {
+
+            const error = await response.json();
+
+            alert(
+                "Error: " +
+                JSON.stringify(error)
+            );
+        }
+
+    });
+
+let expenseChart;
+
+
+async function loadExpenseChart() {
+
+    const response = await fetch(
+        `${API_URL}/analytics`
+    );
+
+    const data = await response.json();
+
+    const categories =
+        Object.keys(data.expense_by_category);
+
+    const amounts =
+        Object.values(data.expense_by_category);
+
+
+    const ctx =
+        document
+            .getElementById("expenseChart")
+            .getContext("2d");
+
+
+    if (expenseChart) {
+        expenseChart.destroy();
+    }
+
+
+    expenseChart = new Chart(ctx, {
+
+        type: "pie",
+
+        data: {
+
+            labels: categories,
+
+            datasets: [{
+                label: "Expenses",
+                data: amounts
+            }]
+
+        },
+
+        options: {
+            responsive: true
+        }
+
+    });
+
+}
+
+let monthlyExpenseChart;
+
+
+async function loadMonthlyExpenseChart() {
+
+    const response = await fetch(
+        `${API_URL}/analytics/monthly`
+    );
+
+    const data = await response.json();
+
+    const months =
+        Object.keys(data.monthly_expenses);
+
+    const amounts =
+        Object.values(data.monthly_expenses);
+
+
+    const ctx =
+        document
+            .getElementById("monthlyExpenseChart")
+            .getContext("2d");
+
+
+    if (monthlyExpenseChart) {
+        monthlyExpenseChart.destroy();
+    }
+
+
+    monthlyExpenseChart = new Chart(ctx, {
+
+        type: "line",
+
+        data: {
+
+            labels: months,
+
+            datasets: [{
+                label: "Monthly Expenses",
+                data: amounts,
+                tension: 0.3
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true
+                }
+
+            }
+
+        }
+
+    });
+
+}
+
+async function loadBudgets() {
+    try {
+        const response = await fetch(`${API_URL}/budgets/status`);
+        const budgets = await response.json();
+
+        const container = document.getElementById("budgetContainer");
+
+        if (budgets.length === 0) {
+            container.innerHTML = "<p>No budgets created yet.</p>";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        budgets.forEach(budget => {
+            const percentage = budget.budget > 0
+                ? Math.min((budget.spent / budget.budget) * 100, 100)
+                : 0;
+
+            const statusClass =
+                budget.status === "over_budget"
+                    ? "over-budget"
+                    : "within-budget";
+
+            container.innerHTML += `
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <strong>${budget.category}</strong>
+                        <span class="${statusClass}">
+                            ${budget.status === "over_budget"
+                                ? "Over Budget"
+                                : "Within Budget"}
+                        </span>
+                    </div>
+
+                    <p>
+                        ₹${budget.spent.toFixed(2)}
+                        spent of
+                        ₹${budget.budget.toFixed(2)}
+                    </p>
+
+                    <div class="progress-bar">
+                        <div
+                            class="progress-fill"
+                            style="width: ${percentage}%">
+                        </div>
+                    </div>
+
+                    <p>
+                        Remaining:
+                        ₹${budget.remaining.toFixed(2)}
+                    </p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        console.error("Error loading budgets:", error);
+    }
+}
+
+async function loadInsights() {
+    try {
+        const response = await fetch(`${API_URL}/insights`);
+        const data = await response.json();
+
+        const container = document.getElementById("insightsContainer");
+
+        if (!data.insights || data.insights.length === 0) {
+            container.innerHTML = "<p>No insights available yet.</p>";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        data.insights.forEach(insight => {
+            container.innerHTML += `
+                <div class="insight-card">
+                    <span class="insight-icon">💡</span>
+                    <span>${insight}</span>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        console.error("Error loading insights:", error);
+
+        document.getElementById("insightsContainer").innerHTML =
+            "<p>Unable to load insights.</p>";
+    }
+}
+
+
+async function loadSpendingAlerts() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8001/spending-alerts"
+        );
+
+        const data = await response.json();
+
+        const container = document.getElementById("spendingAlerts");
+
+        container.innerHTML = data.alerts.map(alert => `
+            <div class="alert-item">
+                ⚠️ ${alert}
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("Error loading spending alerts:", error);
+
+        document.getElementById("spendingAlerts").innerHTML =
+            "Unable to load spending alerts.";
+    }
+}
+
+
+async function loadSavingsRecommendations() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8001/savings-recommendations"
+        );
+
+        const data = await response.json();
+
+        const container = document.getElementById(
+            "savingsRecommendations"
+        );
+
+        container.innerHTML = data.recommendations.map(item => `
+            <div class="recommendation-item">
+                💡 ${item}
+            </div>
+        `).join("");
+
+    } catch (error) {
+        console.error("Error loading savings recommendations:", error);
+
+        document.getElementById("savingsRecommendations").innerHTML =
+            "Unable to load savings recommendations.";
+    }
+}
+
+async function loadSpendingTrends() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8001/spending-trends"
+        );
+        const data = await response.json();
+
+        const container = document.getElementById("spendingTrends");
+
+        if (!data.monthly_expenses.length) {
+            container.textContent =
+                "Add expenses to view monthly spending trends.";
+            return;
+        }
+
+        let html = "";
+
+        if (data.highest_spending_month) {
+            html += `
+                <p><strong>Highest spending month:</strong>
+                ${data.highest_spending_month.month} —
+                ₹${data.highest_spending_month.total_expenses.toFixed(2)}</p>
+            `;
+        }
+
+        if (!data.trends.length) {
+            html += "<p>Add expenses in another month to compare trends.</p>";
+        } else {
+            html += data.trends.map(trend => {
+                const change = trend.percentage_change === null
+                    ? "No previous baseline"
+                    : `${trend.percentage_change > 0 ? "+" : ""}${trend.percentage_change.toFixed(2)}%`;
+
+                return `
+                    <div class="trend-item">
+                        <strong>${trend.month}: ${trend.status}</strong>
+                        <p>Previous: ₹${trend.previous_expenses.toFixed(2)}
+                        | Current: ₹${trend.current_expenses.toFixed(2)}</p>
+                        <p>Change: ${change}</p>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        container.innerHTML = html;
+
+    } catch (error) {
+        console.error("Error loading spending trends:", error);
+        document.getElementById("spendingTrends").textContent =
+            "Unable to load monthly spending trends.";
+    }
+}
+
+
+
+// Load data when page opens
+loadSummary();
+loadTransactions();
+loadExpenseChart();
+loadMonthlyExpenseChart();
+loadBudgets();
+loadInsights();
+loadMonthlyReport();
+loadMonthlyComparison();
+loadSpendingAlerts();
+loadSavingsRecommendations();
+loadSpendingTrends();
+
+    function exportTransactions() {
+    window.location.href = `${API_URL}/expenses/export`;
+}
+    async function loadBudgetStatus() {
+    try {
+        const month = document.getElementById("budgetMonth").value;
+        const year = document.getElementById("budgetYear").value;
+
+        const response = await fetch(
+            `http://127.0.0.1:8001/budgets/status?year=${year}&month=${month}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load budget data");
+        }
+
+        const data = await response.json();
+        const container = document.getElementById("budgetContainer");
+
+        if (!data.length) {
+            container.innerHTML = "<p>No budgets available.</p>";
+            return;
+        }
+
+        container.innerHTML = data.map(budget => {
+            const percentage = budget.budget > 0
+                ? (budget.spent / budget.budget) * 100
+                : 0;
+
+            return `
+                <div class="budget-item">
+                    <h3>${budget.category}</h3>
+                    <p>Budget: ₹${budget.budget.toFixed(2)}</p>
+                    <p>Spent: ₹${budget.spent.toFixed(2)}</p>
+                    <p>Remaining: ₹${budget.remaining.toFixed(2)}</p>
+                    <progress value="${Math.min(percentage, 100)}" max="100"></progress>
+                    <p class="budget-status ${budget.status}">
+    <strong>
+        ${
+            budget.status === "over_budget"
+                ? "🚨 OVER BUDGET"
+                : budget.status === "near_limit"
+                ? "⚠️ NEAR BUDGET LIMIT"
+                : "✅ WITHIN BUDGET"
+        }
+    </strong>
+</p>
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Budget error:", error);
+        document.getElementById("budgetContainer").textContent =
+            "Unable to load budget status.";
+    }
+}
+
+loadBudgetStatus();
+    async function loadFinancialHealth() {
+    try {
+        const month = document.getElementById("healthMonth").value;
+        const year = document.getElementById("healthYear").value;
+
+        const response = await fetch(
+            `http://127.0.0.1:8001/financial-health?year=${year}&month=${month}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch financial health data");
+        }
+
+        const data = await response.json();
+
+        const container = document.getElementById("financialHealth");
+
+        let scoreLabel = "Needs Improvement";
+
+        if (data.health_score >= 80) {
+            scoreLabel = "Excellent";
+        } else if (data.health_score >= 60) {
+            scoreLabel = "Good";
+        } else if (data.health_score >= 40) {
+            scoreLabel = "Average";
+        }
+
+        container.innerHTML = `
+            <div class="health-score-card">
+                <h3>Financial Health Score</h3>
+
+                <h1>${data.health_score}/100</h1>
+                <h3>${scoreLabel}</h3>
+
+                <hr>
+
+                <p>Total Income: ₹${data.total_income.toFixed(2)}</p>
+                <p>Total Expenses: ₹${data.total_expenses.toFixed(2)}</p>
+                <p>Savings: ₹${data.savings.toFixed(2)}</p>
+                <p>Savings Rate: ${data.savings_rate}%</p>
+                <p>Budget Usage: ${data.budget_usage}%</p>
+
+                <hr>
+
+                <h3>Score Breakdown</h3>
+                <p>Savings Score: ${data.score_breakdown.savings_score}/40</p>
+                <p>Budget Score: ${data.score_breakdown.budget_score}/40</p>
+                <p>Balance Score: ${data.score_breakdown.balance_score}/20</p>
+
+                <hr>
+
+                <h3>Recommendations</h3>
+
+                ${data.suggestions.map(item => `
+                    <p>💡 ${item}</p>
+                `).join("")}
+            </div>
+        `;
+
+    } catch (error) {
+        console.error("Financial health error:", error);
+
+        document.getElementById("financialHealth").textContent =
+            "Unable to load financial health.";
+    }
+}
+
+loadFinancialHealth();
+    async function sendFinancialChat() {
+    const input = document.getElementById("chatQuestion");
+    const messages = document.getElementById("chatMessages");
+
+    const question = input.value.trim();
+
+    if (!question) {
+        alert("Please enter a question.");
+        return;
+    }
+
+    messages.innerHTML += `
+    <div class="user-message">
+        <strong>You</strong>
+        <p>${question}</p>
+    </div>
+`;
+
+    input.value = "";
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:8001/financial-chat?question=${encodeURIComponent(question)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to get response");
+        }
+
+        const data = await response.json();
+
+        messages.innerHTML += `
+    <div class="assistant-message">
+        <strong>Assistant</strong>
+        <p>${data.answer}</p>
+    </div>
+`;
+
+    } catch (error) {
+        messages.innerHTML += `
+            <p>Unable to connect to the financial assistant.</p>
+        `;
+        console.error(error);
+    }
+}
+</script>
+
+</body>
+</html>
